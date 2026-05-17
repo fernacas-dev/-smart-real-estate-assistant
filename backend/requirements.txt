@@ -1,0 +1,13 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+pydantic-settings==2.9.1
+python-dotenv==1.1.0
+python-multipart==0.0.20
+openai==1.78.1
+azure-search-documents==11.6.0b9
+azure-storage-blob==12.25.1
+pypdf==5.5.0
+httpx==0.28.1
+structlog==25.3.0
+pytest==8.3.5

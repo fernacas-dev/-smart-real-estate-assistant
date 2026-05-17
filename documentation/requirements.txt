@@ -1,0 +1,386 @@
+```text
+Act as a senior software architect and full-stack developer specialized in Python, FastAPI, React, Azure OpenAI, and Azure AI Search.
+
+Your task is to build a fully functional MVP of a Retrieval-Augmented Generation (RAG) chatbot called "Smart Real Estate Assistant", designed as both a portfolio project and a commercial product for real estate clients.
+
+======================================================================
+PROJECT OBJECTIVE
+======================================================================
+
+Build a web application where users can ask natural language questions about real estate properties and receive answers based exclusively on previously uploaded and indexed documents.
+
+The system must:
+
+1. Load and index documents describing 5 fictional properties.
+2. Generate embeddings using Azure OpenAI.
+3. Store vectors in Azure AI Search.
+4. Retrieve relevant document chunks using vector and semantic search.
+5. Generate grounded answers with Azure OpenAI.
+6. Display precise source citations for every relevant answer.
+7. Expose a REST API implemented in Python.
+8. Provide a modern React + TypeScript frontend.
+9. Include complete documentation and be ready for portfolio presentation.
+
+======================================================================
+REQUIRED TECHNOLOGY STACK
+======================================================================
+
+Backend:
+- Python 3.12+
+- FastAPI
+- Pydantic v2
+- Uvicorn
+- Azure OpenAI SDK
+- Azure Search Documents SDK
+- Azure Storage Blob SDK
+- python-dotenv
+- pypdf
+- httpx
+- structlog for structured logging
+- pytest for automated tests
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Axios
+
+Azure Services:
+- Azure OpenAI
+- Azure AI Search
+- Azure Blob Storage
+
+Optional:
+- Docker and Docker Compose
+
+======================================================================
+PROJECT ARCHITECTURE
+======================================================================
+
+Use a clean, modular architecture.
+
+backend/
+  app/
+    api/
+      routes/
+        chat.py
+        ingest.py
+        properties.py
+        health.py
+    core/
+      config.py
+      logging.py
+      prompts.py
+    domain/
+      models.py
+      schemas.py
+    services/
+      openai_service.py
+      search_service.py
+      storage_service.py
+      ingestion_service.py
+      rag_service.py
+    data/
+      sample_documents/
+    main.py
+  tests/
+  requirements.txt
+  .env.example
+  README.md
+
+frontend/
+  src/
+    components/
+      ChatWindow.tsx
+      MessageBubble.tsx
+      SourceList.tsx
+      Sidebar.tsx
+      LoadingIndicator.tsx
+    pages/
+      HomePage.tsx
+    services/
+      api.ts
+    types/
+      chat.ts
+    App.tsx
+    main.tsx
+  package.json
+
+======================================================================
+CORE FEATURES
+======================================================================
+
+1. Conversational chat interface.
+2. Answers grounded exclusively in indexed documents.
+3. Visible source citations.
+4. Automatic document ingestion.
+5. Reindex endpoint.
+6. Sidebar displaying indexed properties and system status.
+7. Session-based chat history.
+8. Robust error handling.
+9. Comprehensive documentation.
+
+======================================================================
+SAMPLE DATA
+======================================================================
+
+Create 5 fictional properties located in Curitiba, Brazil.
+
+1. Downtown Curitiba Apartment
+   - 2 bedrooms
+   - Balcony
+   - Pets allowed
+   - Garage
+   - BRL 450,000
+
+2. Batel Family House
+   - 4 bedrooms
+   - Garden
+   - Swimming pool
+   - Pets allowed
+   - BRL 1,850,000
+
+3. Ecoville Modern Loft
+   - 1 bedroom
+   - Fully furnished
+   - Wi-Fi included
+   - BRL 380,000
+
+4. Portão Family Apartment
+   - 3 bedrooms
+   - 2 garage spaces
+   - Leisure area
+   - BRL 620,000
+
+5. Rebouças Budget Studio
+   - 1 bedroom
+   - Near public transportation
+   - Pets not allowed
+   - BRL 220,000
+
+Each property must be stored as a Markdown document containing:
+- Description
+- Features
+- Amenities
+- Rules
+- Location
+- Price
+- Additional Notes
+
+======================================================================
+RAG PIPELINE
+======================================================================
+
+Documents -> Chunking -> Embeddings -> Azure AI Search ->
+Vector Search -> Context Construction -> Azure OpenAI -> Final Answer
+
+======================================================================
+AZURE AI SEARCH INDEX
+======================================================================
+
+Index fields:
+- id
+- property_id
+- property_name
+- document_name
+- content
+- content_vector
+- page_number
+- section
+- city
+- property_type
+- amenities
+- pets_allowed
+- bedrooms
+- bathrooms
+- garages
+- price
+- updated_at
+
+======================================================================
+REST API ENDPOINTS
+======================================================================
+
+GET  /api/health
+GET  /api/properties
+POST /api/ingest
+POST /api/chat
+
+GET /api/health
+Returns service health information.
+
+GET /api/properties
+Returns a list of indexed properties.
+
+POST /api/ingest
+Processes documents and rebuilds the search index.
+
+Expected response:
+{
+  "documents_processed": 5,
+  "chunks_created": 42,
+  "indexed": 42
+}
+
+POST /api/chat
+Request:
+{
+  "message": "Which apartments in Curitiba have a balcony and allow pets?"
+}
+
+Response:
+{
+  "answer": "The Downtown Curitiba Apartment includes a balcony and allows pets.",
+  "sources": [
+    {
+      "document": "downtown-curitiba-apartment.md",
+      "section": "Amenities",
+      "snippet": "The property includes a spacious balcony and pets are welcome."
+    }
+  ],
+  "confidence": "high",
+  "matched_properties": [
+    "Downtown Curitiba Apartment"
+  ],
+  "retrieved_chunks": 3
+}
+
+======================================================================
+BACKEND SERVICES
+======================================================================
+
+OpenAIService
+- generate_embeddings(text: str)
+- generate_chat_completion(messages: list)
+
+SearchService
+- create_index_if_not_exists()
+- upload_documents(chunks)
+- search_relevant_chunks(query, top_k=5)
+
+StorageService
+- upload_documents_to_blob()
+- list_documents()
+
+IngestionService
+- load_sample_documents()
+- parse_documents()
+- chunk_documents()
+- enrich_metadata()
+
+RagService
+- answer_question(question: str)
+
+======================================================================
+SYSTEM PROMPT
+======================================================================
+
+You are an expert real estate assistant.
+
+Answer exclusively using the provided context.
+Do not invent information.
+If there is not enough evidence, clearly state that.
+Always cite relevant sources.
+Prioritize accuracy and clarity.
+
+======================================================================
+BUSINESS RULES
+======================================================================
+
+1. Never hallucinate property details.
+2. Respond only with retrieved evidence.
+3. Source citations are mandatory.
+4. Explicitly state when evidence is insufficient.
+5. Support multi-constraint questions.
+6. Keep responses concise and professional.
+
+======================================================================
+FRONTEND REQUIREMENTS
+======================================================================
+
+Main page:
+- Project title and subtitle.
+- Interactive chat interface.
+- Enter key to send messages.
+- Loading indicator.
+- Conversation history.
+- Source citation list below each assistant response.
+- Sidebar with indexed properties and system status.
+
+Design:
+- Tailwind CSS.
+- Clean, modern, minimalistic appearance.
+- Responsive layout.
+- High-quality presentation suitable for portfolio screenshots.
+
+======================================================================
+ENVIRONMENT VARIABLES
+======================================================================
+
+AZURE_OPENAI_ENDPOINT=
+AZURE_OPENAI_API_KEY=
+AZURE_OPENAI_DEPLOYMENT=
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT=
+AZURE_SEARCH_ENDPOINT=
+AZURE_SEARCH_API_KEY=
+AZURE_SEARCH_INDEX_NAME=real-estate-rag-index
+AZURE_STORAGE_CONNECTION_STRING=
+AZURE_STORAGE_CONTAINER_NAME=documents
+
+======================================================================
+DOCUMENTATION REQUIREMENTS
+======================================================================
+
+Create a README.md including:
+1. Project overview
+2. Architecture
+3. Prerequisites
+4. Environment variables
+5. Backend installation
+6. Frontend installation
+7. Local execution steps
+8. Ingestion workflow
+9. Example questions
+10. Future enhancements
+
+======================================================================
+ACCEPTANCE CRITERIA
+======================================================================
+
+The project is complete when:
+- The FastAPI backend runs successfully.
+- Five sample properties are indexed.
+- The chatbot answers accurately.
+- Every answer includes source citations.
+- The React frontend consumes the API.
+- The UI is portfolio-ready.
+- The README allows anyone to reproduce the demo.
+
+======================================================================
+IMPLEMENTATION PHASES
+======================================================================
+
+Phase 1: Project scaffolding and architecture.
+Phase 2: Azure configuration and service wrappers.
+Phase 3: Document ingestion and indexing.
+Phase 4: RAG pipeline implementation.
+Phase 5: REST API endpoints.
+Phase 6: React frontend.
+Phase 7: Testing, documentation, and final polishing.
+
+======================================================================
+FINAL DELIVERABLE
+======================================================================
+
+At completion, provide:
+1. Fully functional source code.
+2. Sample documents.
+3. Ingestion scripts.
+4. Detailed README.
+5. Architecture summary.
+6. Run instructions.
+7. Recommended future improvements.
+
+If any design decision is ambiguous, choose the simplest, most robust, and most professional solution suitable for a commercial MVP.
+```
